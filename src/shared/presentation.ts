@@ -85,6 +85,7 @@ export interface EntryPresentation {
   teamID: string;
   workspaceLabel: string;
   tabLabel: string;
+  driverLabel: string;
   agentKind: string;
   status: AgentStatus;
   /** Exact aggregate crew state and counts. Local/classic entries use a

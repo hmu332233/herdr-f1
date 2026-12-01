@@ -23,11 +23,11 @@ type TeamSpec = [id: string, label: string, agents: SourceAgent[]];
 
 function agent(
   id: string, tab: string, kind: string,
-  status: AgentStatus, focused = false,
+  status: AgentStatus, focused = false, driver = kind,
 ): SourceAgent {
   return {
     terminalID: id, paneID: `pane-${id}`, tabLabel: tab,
-    agentKind: kind, agentSessionReference: null, isFocused: focused, status,
+    driverLabel: driver, agentKind: kind, agentSessionReference: null, isFocused: focused, status,
   };
 }
 
@@ -70,12 +70,12 @@ function race(session: RaceSession, teams: TeamSpec[], seconds: number): void {
 function standardTeams(): TeamSpec[] {
   return [
     ['ws-herdr', 'herdr', [
-      agent('t1', 'core', 'claude', 'working'),
-      agent('t2', 'socket', 'codex', 'working', true),
+      agent('t1', 'core', 'claude', 'working', false, 'Nono sandbox AWS credential lifetime review'),
+      agent('t2', 'socket', 'codex', 'working', true, 'socket reconnect backoff'),
     ]],
     ['ws-pet', 'herdr-f1', [
-      agent('t4', 'dashboard', 'claude', 'working'),
-      agent('t6', 'standings', 'codex', 'blocked'),
+      agent('t4', '3', 'claude', 'working', false, 'Draft skill sandboxed environment tuios popup'),
+      agent('t6', '3', 'codex', 'blocked', false, 'standings label truncation'),
     ]],
     ['ws-console', 'console-api', [
       agent('t8', 'billing', 'codex', 'working'),

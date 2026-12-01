@@ -5415,10 +5415,10 @@ function loadFixture(name, session) {
         default: grid(session);
     }
 }
-function agent(id, tab, kind, status, focused = false) {
+function agent(id, tab, kind, status, focused = false, driver = kind) {
     return {
         terminalID: id, paneID: `pane-${id}`, tabLabel: tab,
-        agentKind: kind, agentSessionReference: null, isFocused: focused, status,
+        driverLabel: driver, agentKind: kind, agentSessionReference: null, isFocused: focused, status,
     };
 }
 function snapshot(teams) {
@@ -5454,12 +5454,12 @@ function race(session, teams, seconds) {
 function standardTeams() {
     return [
         ['ws-herdr', 'herdr', [
-                agent('t1', 'core', 'claude', 'working'),
-                agent('t2', 'socket', 'codex', 'working', true),
+                agent('t1', 'core', 'claude', 'working', false, 'Nono sandbox AWS credential lifetime review'),
+                agent('t2', 'socket', 'codex', 'working', true, 'socket reconnect backoff'),
             ]],
         ['ws-pet', 'herdr-f1', [
-                agent('t4', 'dashboard', 'claude', 'working'),
-                agent('t6', 'standings', 'codex', 'blocked'),
+                agent('t4', '3', 'claude', 'working', false, 'Draft skill sandboxed environment tuios popup'),
+                agent('t6', '3', 'codex', 'blocked', false, 'standings label truncation'),
             ]],
         ['ws-console', 'console-api', [
                 agent('t8', 'billing', 'codex', 'working'),
@@ -5570,8 +5570,9 @@ function projectSnapshot(snapshot) {
             tabLabel: tabLabel(agent, tabs),
             // Labels a person set outrank the live terminal title, which outranks the
             // detected kind that every pane of a kind shares.
-            agentKind: firstVisible(agent.display_agent, agent.name, agent.title, liveTitle(agent), agent.agent)
+            driverLabel: firstVisible(agent.display_agent, agent.name, agent.title, liveTitle(agent), agent.agent)
                 ?? 'Agent',
+            agentKind: firstVisible(agent.agent, agent.display_agent) ?? 'Agent',
             agentSessionReference: sessionReference(agent),
             isFocused: agent.focused === true || (focusedPaneID !== null && paneID === focusedPaneID),
             status: status,
@@ -6691,6 +6692,7 @@ wallClock = () => new Date(), options = {}) {
         entry.crewCounts = agent.crewCounts ?? countsForStatus(agent.status);
         entry.isLastKnown = agent.isLastKnown ?? false;
         entry.tabLabel = agent.tabLabel;
+        entry.driverLabel = agent.driverLabel;
         entry.agentKind = agent.agentKind;
         entry.isFocused = agent.isFocused;
     }
@@ -6700,6 +6702,7 @@ wallClock = () => new Date(), options = {}) {
             carNumber: assignNumber(agent.terminalID),
             teamID,
             tabLabel: agent.tabLabel,
+            driverLabel: agent.driverLabel,
             agentKind: agent.agentKind,
             sessionReference: agent.agentSessionReference,
             status: agent.status,
@@ -6988,6 +6991,7 @@ wallClock = () => new Date(), options = {}) {
             teamID: entry.teamID,
             workspaceLabel: teamLabels.get(entry.teamID) ?? entry.teamID,
             tabLabel: entry.tabLabel,
+            driverLabel: entry.driverLabel,
             agentKind: entry.agentKind,
             status: entry.status,
             crewState: entry.crewState,
@@ -7927,6 +7931,7 @@ function createParticipantRegistry(raceMode = 'classic') {
                     terminalID: `${participant.name}/car${index + 1}`,
                     paneID: `${participant.name}/car${index + 1}`,
                     tabLabel: `car ${index + 1}`,
+                    driverLabel: `car ${index + 1}`,
                     // Rendered as the row badge: the crew arithmetic behind the speed.
                     agentKind: `crew ${working}/${car.crew.size}`,
                     // Monotonic stint identity; the race session announces NEW STINT

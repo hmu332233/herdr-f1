@@ -18,6 +18,7 @@ interface Entry {
   carNumber: number;
   teamID: string;
   tabLabel: string;
+  driverLabel: string;
   agentKind: string;
   sessionReference: string | null;
   status: AgentStatus;
@@ -788,6 +789,7 @@ export function createRaceSession(
     entry.isLastKnown = agent.isLastKnown ?? false;
 
     entry.tabLabel = agent.tabLabel;
+    entry.driverLabel = agent.driverLabel;
     entry.agentKind = agent.agentKind;
     entry.isFocused = agent.isFocused;
   }
@@ -798,6 +800,7 @@ export function createRaceSession(
       carNumber: assignNumber(agent.terminalID),
       teamID,
       tabLabel: agent.tabLabel,
+      driverLabel: agent.driverLabel,
       agentKind: agent.agentKind,
       sessionReference: agent.agentSessionReference,
       status: agent.status,
@@ -1102,6 +1105,7 @@ export function createRaceSession(
       teamID: entry.teamID,
       workspaceLabel: teamLabels.get(entry.teamID) ?? entry.teamID,
       tabLabel: entry.tabLabel,
+      driverLabel: entry.driverLabel,
       agentKind: entry.agentKind,
       status: entry.status,
       crewState: entry.crewState,

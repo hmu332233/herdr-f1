@@ -274,7 +274,7 @@ html.is-multiplayer #standings-scroll { padding: 0; }
 
    300px is the floor at which a card header still fits the workspace name beside
    its `+x.x LAPS n CARS` stats without ellipsising the name, and an agent row
-   still fits `workspace / tab` plus its status badge. Below that the grid drops a
+   still fits a driver name plus its status badge. Below that the grid drops a
    column rather than truncating. */
 #standings {
   display: grid;
@@ -327,7 +327,7 @@ html.is-multiplayer #standings-scroll { padding: 0; }
 
 .agent-row {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr);
   grid-template-rows: auto auto;
   column-gap: 10px;
   align-items: center;
@@ -383,15 +383,17 @@ html.is-multiplayer #standings-scroll { padding: 0; }
   font-weight: 800;
   text-align: center;
 }
-.agent-main { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.agent-main .workspace { color: var(--text-soft); }
-.agent-main .separator { color: var(--text-muted); }
-.agent-main .tab { color: #fff; font-weight: 600; }
-.agent-sub { grid-column: 2; display: flex; align-items: center; gap: 8px; }
+.agent-main { font-size: 12px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Driver names are free text up to a terminal title long, so the labels on this
+   line give way with an ellipsis and the badges after them keep their size. */
+.agent-sub { grid-column: 2; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.agent-kind, .agent-tab { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .agent-kind { font-size: 9px; font-weight: 600; letter-spacing: 1px; color: var(--text-muted); }
+.agent-tab { font-size: 9px; font-weight: 600; color: var(--text-soft); }
+.agent-status, .agent-stint, .agent-sub .onboard-tag { flex: none; white-space: nowrap; }
 .agent-status { padding: 2px 5px; border-radius: 3px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 8.5px; font-weight: 700; letter-spacing: 0.5px; }
 .agent-stint { font-size: 8px; font-weight: 800; letter-spacing: 1px; }
-.crew-detail { grid-column: 2 / span 2; display: flex; align-items: center; gap: 7px; min-width: 0; }
+.crew-detail { grid-column: 2; display: flex; align-items: center; gap: 7px; min-width: 0; }
 .crew-detail[hidden] { display: none; }
 .crew-bar { display: flex; width: 72px; height: 4px; overflow: hidden; border-radius: 2px; background: rgba(255,255,255,0.08); }
 .crew-bar span { height: 100%; }
@@ -820,8 +822,8 @@ html.is-multiplayer #standings { display: flex; flex-direction: column; align-it
    app fills the viewport and STANDINGS scrolls inside its own pane, so the
    track and the header stay put while the standings are browsed.
 
-   900px is where the 45% standings column stops fitting a `workspace / tab`
-   label plus its status badge on one line. */
+   900px is where the 45% standings column stops fitting a driver
+   name plus its status badge on one line. */
 @media (max-width: 900px) {
   #app {
     grid-template-columns: minmax(0, 1fr);
@@ -973,12 +975,14 @@ html.is-multiplayer #standings { display: flex; flex-direction: column; align-it
   .vehicle-meta { flex-wrap: wrap; row-gap: 3px; }
   .vehicle-card .crew-detail { flex-wrap: wrap; row-gap: 3px; }
 
-  .agent-row {
-    /* Chip on its own column, text stacked beside it: the label gets the full
-       remaining width instead of sharing the row with the status badge. */
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: 8px;
-    padding: 8px 10px;
+  .agent-row { column-gap: 8px; padding: 8px 10px; }
+  /* Hover cannot reveal a title on touch, so the driver name gets two lines. */
+  .agent-main {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   /* Status moves under the label rather than beside it, so `DONE · LAP 12`
      stops wrapping onto three lines in a squeezed column. */

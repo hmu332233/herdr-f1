@@ -8,6 +8,10 @@ export interface SourceAgent {
   terminalID: string;
   paneID: string;
   tabLabel: string;
+  /** What the driver is called: a name a person set, else the live terminal
+   *  title, else the kind. */
+  driverLabel: string;
+  /** The detected agent kind (claude, codex, ...), shared by every pane of it. */
   agentKind: string;
   /** Opaque session identity used only for NEW STINT detection.
    *  Must never appear in visible text. */

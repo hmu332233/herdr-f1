@@ -62,7 +62,8 @@ describe('projectSnapshot', () => {
     expect(t2.isFocused).toBe(true); // focused flag
     const [t3, t5] = teamB.agents;
     expect(t3.tabLabel).toBe('dashboard'); // label/title null falls through to name
-    expect(t3.agentKind).toBe('aider');
+    expect(t3.driverLabel).toBe('aider');
+    expect(t3.agentKind).toBe('Agent'); // a name is not a kind
     expect(t3.isFocused).toBe(true); // focused_pane_id === p3
     expect(t5.tabLabel).toBe('p5'); // no tab id → pane id
     expect(t5.agentKind).toBe('Agent');
@@ -74,8 +75,20 @@ describe('projectSnapshot', () => {
       const snapshot = projectSnapshot(rawSnapshot({
         agents: [{ terminal_id: 'x', pane_id: 'px', workspace_id: 'ws-a', agent_status: 'idle', ...agent }],
       }));
-      return snapshot.teams[0].agents[0].agentKind;
+      return snapshot.teams[0].agents[0].driverLabel;
     }
+
+    it('keeps the detected kind apart from the label', () => {
+      const snapshot = projectSnapshot(rawSnapshot({
+        agents: [{
+          terminal_id: 'x', pane_id: 'px', workspace_id: 'ws-a', agent_status: 'idle',
+          agent: 'claude', terminal_title: 'fix flaky test',
+        }],
+      }));
+      const [agent] = snapshot.teams[0].agents;
+      expect(agent.driverLabel).toBe('fix flaky test');
+      expect(agent.agentKind).toBe('claude');
+    });
 
     it('prefers the pane name over the detected kind', () => {
       expect(labelOf({ agent: 'claude', name: 'reviewer' })).toBe('reviewer');
