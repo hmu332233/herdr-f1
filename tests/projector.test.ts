@@ -69,6 +69,45 @@ describe('projectSnapshot', () => {
     expect(t5.agentSessionReference).toBeNull();
   });
 
+  describe('agent label precedence', () => {
+    function labelOf(agent: Record<string, unknown>): string {
+      const snapshot = projectSnapshot(rawSnapshot({
+        agents: [{ terminal_id: 'x', pane_id: 'px', workspace_id: 'ws-a', agent_status: 'idle', ...agent }],
+      }));
+      return snapshot.teams[0].agents[0].agentKind;
+    }
+
+    it('prefers the pane name over the detected kind', () => {
+      expect(labelOf({ agent: 'claude', name: 'reviewer' })).toBe('reviewer');
+    });
+
+    it('prefers display_agent over the pane name', () => {
+      expect(labelOf({ display_agent: 'Planner', name: 'reviewer', agent: 'claude' })).toBe('Planner');
+    });
+
+    it('prefers the pane name over the pane title', () => {
+      expect(labelOf({ name: 'reviewer', title: 'scratch', agent: 'claude' })).toBe('reviewer');
+    });
+
+    it('uses the pane title when there is no name', () => {
+      expect(labelOf({ title: 'scratch', terminal_title: 'fix flaky test', agent: 'claude' })).toBe('scratch');
+    });
+
+    it('uses the raw terminal title without its status glyph when none is stripped', () => {
+      expect(labelOf({ terminal_title: '✳ Nono sandbox AWS credential lifetime', agent: 'claude' }))
+        .toBe('Nono sandbox AWS credential lifetime');
+    });
+
+    it('uses the stripped terminal title when there is no name', () => {
+      expect(labelOf({ name: '  ', terminal_title_stripped: 'fix flaky test', agent: 'claude' }))
+        .toBe('fix flaky test');
+    });
+
+    it('falls back to the kind when nothing else is set', () => {
+      expect(labelOf({ name: null, terminal_title_stripped: '', agent: 'claude' })).toBe('claude');
+    });
+  });
+
   it('filters unknown statuses and empty workspaces', () => {
     const snapshot = projectSnapshot(rawSnapshot());
     const ids = snapshot.teams.flatMap(team => team.agents.map(agent => agent.terminalID));

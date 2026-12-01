@@ -83,8 +83,11 @@ export function projectSnapshot(snapshot: unknown): SourceSnapshot {
       terminalID: String(agent.terminal_id ?? ''),
       paneID,
       tabLabel: tabLabel(agent, tabs),
+      // Labels a person set outrank the live terminal title, which outranks the
+      // detected kind that every pane of a kind shares.
       agentKind:
-        firstVisible(agent.display_agent, agent.agent, agent.name) ?? 'Agent',
+        firstVisible(agent.display_agent, agent.name, agent.title, liveTitle(agent), agent.agent)
+        ?? 'Agent',
       agentSessionReference: sessionReference(agent),
       isFocused: agent.focused === true || (focusedPaneID !== null && paneID === focusedPaneID),
       status: status as AgentStatus,
@@ -126,6 +129,15 @@ function sessionReference(agent: Record<string, unknown>): string | null {
       .join('|');
   }
   return firstVisible(agent.agent_session_id, agent.agent_session_path);
+}
+
+/** herdr sends terminal_title_stripped; a herdr-compatible server such as tuios
+ *  sends only the raw terminal_title, so drop its leading status glyph or spinner. */
+function liveTitle(agent: Record<string, unknown>): string | null {
+  const stripped = firstVisible(agent.terminal_title_stripped);
+  if (stripped !== null) return stripped;
+  const raw = firstVisible(agent.terminal_title);
+  return raw === null ? null : firstVisible(raw.replace(/^[^\p{L}\p{N}]+/u, ''));
 }
 
 function firstVisible(...values: unknown[]): string | null {
