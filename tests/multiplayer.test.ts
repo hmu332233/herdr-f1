@@ -100,7 +100,7 @@ describe('uptime tracker', () => {
 describe('crew tracker (join side)', () => {
   const agent = (id: string, status: AgentStatus, session: string | null = null): SourceAgent => ({
     terminalID: id, paneID: `p-${id}`, tabLabel: `secret tab ${id}`,
-    agentKind: 'claude', agentSessionReference: session, isFocused: false, status,
+    driverLabel: 'claude', agentKind: 'claude', agentSessionReference: session, isFocused: false, status,
   });
   const snap = (...agents: SourceAgent[]): SourceSnapshot =>
     ({ teams: [{ id: 'ws-1', label: 'secret workspace', agents }] });

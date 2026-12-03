@@ -11,6 +11,7 @@ export function agent(
     terminalID,
     paneID: `pane-${terminalID}`,
     tabLabel: `tab-${terminalID}`,
+    driverLabel: 'claude',
     agentKind: 'claude',
     agentSessionReference: null,
     isFocused: false,

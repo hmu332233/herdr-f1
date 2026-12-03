@@ -85,9 +85,10 @@ export function projectSnapshot(snapshot: unknown): SourceSnapshot {
       tabLabel: tabLabel(agent, tabs),
       // Labels a person set outrank the live terminal title, which outranks the
       // detected kind that every pane of a kind shares.
-      agentKind:
+      driverLabel:
         firstVisible(agent.display_agent, agent.name, agent.title, liveTitle(agent), agent.agent)
         ?? 'Agent',
+      agentKind: firstVisible(agent.agent, agent.display_agent) ?? 'Agent',
       agentSessionReference: sessionReference(agent),
       isFocused: agent.focused === true || (focusedPaneID !== null && paneID === focusedPaneID),
       status: status as AgentStatus,

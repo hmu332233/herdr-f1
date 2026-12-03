@@ -1,5 +1,6 @@
 import type { SyncMessage } from '../shared/protocol.js';
 import type { EntryPresentation, TeamStanding } from '../shared/presentation.js';
+import { secondaryLabels } from './driver-labels.js';
 import { contrastText, hexAlpha, rowStatusColor, teamColor } from './palette.js';
 
 export interface RankedVehicle {
@@ -248,6 +249,8 @@ function createVehicleCard(
     teamName.textContent = team.label.toUpperCase();
     tab.textContent = entry.tabLabel;
     kind.textContent = mode === 'continuous' ? entry.statusText : entry.agentKind.toUpperCase();
+    kind.title = kind.textContent;
+    identity.title = `${team.label} / ${entry.tabLabel}`;
     const statusColor = rowStatusColor(entry);
     status.textContent = mode === 'continuous' ? entry.crewState.toUpperCase() : entry.statusText;
     status.style.color = statusColor;
@@ -415,11 +418,13 @@ function createAgentRow(
   sub.className = 'agent-sub';
   const kind = document.createElement('span');
   kind.className = 'agent-kind';
+  const tabTag = document.createElement('span');
+  tabTag.className = 'agent-tab';
   const status = document.createElement('span');
   status.className = 'agent-status';
   const stint = document.createElement('span');
   stint.className = 'agent-stint';
-  sub.append(kind, onboard, status, stint);
+  sub.append(kind, tabTag, onboard, status, stint);
   const crewDetail = document.createElement('span');
   crewDetail.className = 'crew-detail';
   const crewBar = document.createElement('span');
@@ -438,17 +443,16 @@ function createAgentRow(
   element.append(chip, main, sub, crewDetail);
 
   function update(next: EntryPresentation, mode: SyncMessage['raceMode']): void {
-    const workspace = document.createElement('span');
-    workspace.className = 'workspace';
-    workspace.textContent = next.workspaceLabel;
-    const separator = document.createElement('span');
-    separator.className = 'separator';
-    separator.textContent = ' / ';
-    const tab = document.createElement('span');
-    tab.className = 'tab';
-    tab.textContent = next.tabLabel;
-    main.replaceChildren(workspace, separator, tab);
-    kind.textContent = mode === 'continuous' ? next.statusText : next.agentKind.toUpperCase();
+    // The card header already names the workspace, so the row leads with the driver.
+    main.textContent = next.driverLabel;
+    main.title = next.driverLabel;
+    const secondary = secondaryLabels(next.driverLabel, next.agentKind, next.tabLabel);
+    const kindText = mode === 'continuous' ? next.statusText : secondary.kind?.toUpperCase() ?? '';
+    kind.textContent = kindText;
+    kind.hidden = kindText === '';
+    tabTag.textContent = secondary.tab ?? '';
+    tabTag.title = secondary.tab === null ? '' : `Tab ${secondary.tab}`;
+    tabTag.hidden = secondary.tab === null;
     const statusColor = rowStatusColor(next);
     status.textContent = mode === 'continuous' ? next.crewState.toUpperCase() : next.statusText;
     status.style.color = statusColor;
@@ -464,7 +468,7 @@ function createAgentRow(
     element.classList.toggle('is-onboard', next.isFocused);
     element.classList.toggle('is-yellow-flag', next.causesYellowFlag);
     onboard.hidden = !next.isFocused;
-    element.setAttribute('aria-label', `Car ${next.carNumber}, ${next.workspaceLabel}, ${next.tabLabel}, ${next.agentKind}, ${next.statusText.toLowerCase()}, ${next.causesYellowFlag ? 'yellow flag, ' : ''}Focus in Herdr`);
+    element.setAttribute('aria-label', `Car ${next.carNumber}, ${next.driverLabel}, ${next.agentKind}, ${next.workspaceLabel}, tab ${next.tabLabel}, ${next.statusText.toLowerCase()}, ${next.causesYellowFlag ? 'yellow flag, ' : ''}Focus in Herdr`);
   }
 
   update(entry, raceMode);

@@ -149,6 +149,7 @@ export function createParticipantRegistry(raceMode: RaceMode = 'classic') {
           terminalID: `${participant.name}/car${index + 1}`,
           paneID: `${participant.name}/car${index + 1}`,
           tabLabel: `car ${index + 1}`,
+          driverLabel: `car ${index + 1}`,
           // Rendered as the row badge: the crew arithmetic behind the speed.
           agentKind: `crew ${working}/${car.crew.size}`,
           // Monotonic stint identity; the race session announces NEW STINT
